@@ -26,21 +26,39 @@ import { OrderStatus } from '@/lib/types';
 
 export default function DashboardPage() {
   const [timeRange, setTimeRange] = useState<'today' | 'week' | 'month' | 'all'>('month');
-  const metrics = store.getMetrics(timeRange);
-  const orders = store.getOrders();
-  const products = store.getProducts();
-  const batches = store.getBatches();
+  const [mounted, setMounted] = useState(false);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
+  const [batches, setBatches] = useState<any[]>([]);
+  const [metrics, setMetrics] = useState<any>(store.getMetrics('month'));
+
+  React.useEffect(() => {
+    setMounted(true);
+    setOrders(store.getOrders());
+    setProducts(store.getProducts());
+    setBatches(store.getBatches());
+    setMetrics(store.getMetrics(timeRange));
+
+    const onStorage = () => {
+      setOrders(store.getOrders());
+      setProducts(store.getProducts());
+      setBatches(store.getBatches());
+      setMetrics(store.getMetrics(timeRange));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [timeRange]);
 
   // Find low stock products
   const lowStockItems = products.flatMap(p => 
     (p.variants || [])
-      .filter(v => v.stock_quantity <= v.low_stock_threshold)
-      .map(v => ({ ...v, productName: p.name }))
+      .filter((v: any) => v.stock_quantity <= v.low_stock_threshold)
+      .map((v: any) => ({ ...v, productName: p.name }))
   );
 
   const handleStatusChange = (orderId: number, newStatus: OrderStatus) => {
     store.updateOrderStatus(orderId, newStatus);
-    window.location.reload();
+    setOrders([...store.getOrders()]);
   };
 
   return (

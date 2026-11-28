@@ -35,8 +35,13 @@ export default function RootLayout({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const products = store.getProducts();
-  const orders = store.getOrders();
+  const [products, setProducts] = useState<any[]>([]);
+  const [orders, setOrders] = useState<any[]>([]);
+
+  useEffect(() => {
+    setProducts(store.getProducts());
+    setOrders(store.getOrders());
+  }, []);
 
   const filteredProducts = searchQuery.trim()
     ? products.filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 4)
@@ -46,7 +51,7 @@ export default function RootLayout({
     : [];
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <title>Protein Emporium – Merchant &amp; Administrator Portal</title>
         <meta name="description" content="Central Management Console for Protein Emporium India" />
@@ -58,7 +63,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-brand-subtle text-brand-black flex antialiased">
+      <body className="min-h-screen bg-brand-subtle text-brand-black flex antialiased" suppressHydrationWarning>
         {isLoginPage ? (
           <main className="flex-1 min-h-screen">{children}</main>
         ) : (

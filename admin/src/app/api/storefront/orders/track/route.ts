@@ -1,19 +1,29 @@
 import { NextResponse } from 'next/server';
 import { store } from '@/lib/store';
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+};
+
+export async function OPTIONS() {
+  return NextResponse.json({}, { headers: corsHeaders });
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const orderNumber = searchParams.get('order_number') || searchParams.get('id');
 
   if (!orderNumber) {
-    return NextResponse.json({ success: false, message: 'Order number is required' }, { status: 400 });
+    return NextResponse.json({ success: false, message: 'Order number is required' }, { status: 400, headers: corsHeaders });
   }
 
   const clean = orderNumber.trim().toUpperCase();
   const order = store.getOrders().find(o => o.order_number.toUpperCase() === clean);
 
   if (!order) {
-    return NextResponse.json({ success: false, message: `Order ${orderNumber} not found.` }, { status: 404 });
+    return NextResponse.json({ success: false, message: `Order ${orderNumber} not found.` }, { status: 404, headers: corsHeaders });
   }
 
   return NextResponse.json({
@@ -32,5 +42,5 @@ export async function GET(request: Request) {
         tracking_url: 'https://www.bluedart.com/tracking?awb=BD772910482IN'
       }
     }
-  });
+  }, { headers: corsHeaders });
 }

@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { 
   Package, 
   Plus, 
@@ -26,7 +27,19 @@ import { store } from '@/lib/store';
 import { Product, ProductVariant } from '@/lib/types';
 
 export default function ProductsPage() {
-  const [products, setProducts] = useState(store.getProducts());
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-xs text-brand-muted">Loading formulations catalog...</div>}>
+      <ProductsContent />
+    </Suspense>
+  );
+}
+
+function ProductsContent() {
+  const searchParams = useSearchParams();
+  const editId = searchParams.get('id');
+
+  const [products, setProducts] = useState<Product[]>([]);
+  const [mounted, setMounted] = useState(false);
   const categories = store.getCategories();
   const brands = store.getBrands();
 
@@ -39,6 +52,30 @@ export default function ProductsPage() {
   // Product Editor Modal State
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Partial<Product> | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+    setProducts(store.getProducts());
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'pe_admin_products') {
+        setProducts(store.getProducts());
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // When editId is passed in URL (e.g. ?id=7), automatically open edit modal for that product!
+  useEffect(() => {
+    if (editId && mounted) {
+      const p = store.getProduct(Number(editId));
+      if (p) {
+        setEditingProduct(JSON.parse(JSON.stringify(p)));
+        setIsEditorOpen(true);
+      }
+    }
+  }, [editId, mounted]);
 
   // Filtered Products
   const filteredProducts = products.filter(p => {

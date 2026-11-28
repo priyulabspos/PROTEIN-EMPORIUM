@@ -107,6 +107,7 @@ class AdminStore {
     if (this.isClient) {
       try {
         localStorage.setItem(key, JSON.stringify(data));
+        window.dispatchEvent(new Event('storage'));
       } catch (err) {
         console.warn(`Could not save ${key} to localStorage:`, err);
       }

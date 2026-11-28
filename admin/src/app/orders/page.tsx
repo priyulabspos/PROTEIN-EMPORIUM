@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   ShoppingCart, 
   Search, 
@@ -23,9 +23,23 @@ import { store } from '@/lib/store';
 import { Order, OrderStatus } from '@/lib/types';
 
 export default function OrdersPage() {
-  const [orders, setOrders] = useState(store.getOrders());
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+
+  useEffect(() => {
+    setMounted(true);
+    setOrders(store.getOrders());
+
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'pe_admin_orders') {
+        setOrders(store.getOrders());
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   // Selected Order for Details View / GST Invoice
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
