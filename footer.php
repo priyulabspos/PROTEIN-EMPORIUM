@@ -5,6 +5,6 @@
 <div><h4>POLICIES</h4><a href="<?php echo esc_url(home_url('/terms/')); ?>">Terms of Use</a><a href="<?php echo esc_url(get_privacy_policy_url()); ?>">Privacy Policy</a><a href="<?php echo esc_url(home_url('/returns/')); ?>">Return Policy</a><a href="<?php echo esc_url(home_url('/security/')); ?>">Security Policy</a></div>
 <div><h4>DOWNLOAD MOBILE APP</h4><span class="ap">▶ Google Play</span><span class="ap"> App Store</span><h4 style="margin-top:12px">GET EXCLUSIVE OFFERS IN YOUR INBOX</h4><form onsubmit="return false" style="display:flex;gap:4px;flex-wrap:wrap"><input type="email" placeholder="Your email" id="nl"> <button class="sb" type="button" id="nl-btn">Submit</button></form></div>
 </div><div class="pay"><span>VISA</span><span>Mastercard</span><span>RuPay</span><span>UPI</span><span>COD</span></div>
-<p style="text-align:center;font-size:13.5px;margin-top:16px;color:#aba295">© <?php echo date('Y'); ?> <?php bloginfo('name'); ?>. All rights reserved.</p></footer>
+<p style="text-align:center;font-size:13.5px;margin-top:16px;color:#aba295">© <?php echo date('Y'); ?> <?php bloginfo('name'); ?>. All rights reserved. • <a href="<?php echo esc_url(home_url('/admin-login.html')); ?>" style="color:var(--or);font-weight:700;text-decoration:none;">🔒 Admin Login</a></p></footer>
 <div class="toast" id="toast"></div>
 <?php wp_footer(); ?></body></html>
